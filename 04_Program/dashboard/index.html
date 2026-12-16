@@ -1,0 +1,643 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SEMCS</title>
+<style>
+  :root {
+    --bg: #f4f5f7; --card: #fff; --text: #1d2330; --muted: #6b7280;
+    --line: #e5e7eb; --on: #16a34a; --off: #dc2626; --accent: #2563eb; --warn: #d97706;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #111318; --card: #1b1e25; --text: #e8eaee; --muted: #9aa1ad; --line: #2a2e37; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 16px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  h1 { font-size: 20px; margin: 0; }
+  h3 { font-size: 15px; margin: 20px 0 8px; }
+  .sub { color: var(--muted); font-size: 13px; }
+  .badge { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; padding: 4px 10px;
+           border-radius: 999px; background: var(--card); border: 1px solid var(--line); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+  .dot.on { background: var(--on); } .dot.off { background: var(--off); }
+  button { font: inherit; border: 0; border-radius: 10px; padding: 10px 14px; cursor: pointer; }
+  button:disabled { opacity: .5; cursor: default; }
+  .btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--line); }
+  .total { margin: 16px 0; background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+           padding: 14px 16px; display: flex; justify-content: space-between; align-items: baseline; }
+  .total b { font-size: 26px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+  .card h2 { font-size: 16px; margin: 0 0 2px; display: flex; justify-content: space-between; align-items: center; }
+  .vals { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; margin: 12px 0; }
+  .vals div { font-size: 13px; color: var(--muted); }
+  .vals span { display: block; font-size: 17px; color: var(--text); font-variant-numeric: tabular-nums; }
+  .toggle { width: 100%; color: #fff; font-weight: 600; }
+  .toggle.on { background: var(--on); } .toggle.off { background: var(--off); }
+  .confirm { display: flex; gap: 8px; margin-top: 8px; }
+  .confirm button { flex: 1; }
+  .confirm .yes { background: var(--off); color: #fff; }
+  .confirm .no { background: var(--line); color: var(--text); }
+  .setel { display: grid; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line);
+           font-size: 13px; color: var(--muted); }
+  .setel .baris { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .setel .baris > span:first-child { min-width: 88px; }
+  .setel input[type=number], .setel input[type=time] { font: inherit; padding: 6px 8px; border-radius: 8px;
+           border: 1px solid var(--line); background: var(--bg); color: var(--text); }
+  .setel input[type=number] { width: 84px; }
+  .setel input[type=time] { width: 100px; }
+  .setel label { display: flex; align-items: center; gap: 6px; }
+  .setel button { width: 100%; padding: 8px 10px; background: var(--accent); color: #fff; font-size: 13px; }
+  .warn { color: var(--warn); }
+  .rw-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .rw-head h3 { margin: 0; }
+  .rw-head select, .rw-head input { font: inherit; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line);
+                                    background: var(--bg); color: var(--text); }
+  .rw-head .btn-ghost { padding: 6px 10px; font-size: 13px; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin: 12px 0; }
+  .tile { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+  .tile .sub { font-size: 12px; }
+  .tile b { display: block; font-size: 20px; font-variant-numeric: tabular-nums; }
+  .tile span { font-size: 13px; color: var(--muted); }
+  .chart { position: relative; margin: 4px 0 14px; }
+  .chart svg { width: 100%; height: 150px; display: block; overflow: visible; }
+  .chart .bar { fill: var(--bar); }
+  .chart .bar:hover { fill: var(--bar-hover); }
+  .chart .grid { stroke: var(--line); stroke-width: 1; }
+  .chart .axis { fill: var(--muted); font-size: 11px; }
+  .chart .lbl { fill: var(--text); font-size: 11px; font-weight: 600; }
+  .tip { position: absolute; pointer-events: none; background: var(--text); color: var(--card); font-size: 12px;
+         padding: 4px 8px; border-radius: 6px; white-space: nowrap; transform: translate(-50%, -100%); display: none; }
+  :root { --bar: #2563eb; --bar-hover: #1d4ed8; }
+  @media (prefers-color-scheme: dark) { :root { --bar: #60a5fa; --bar-hover: #93c5fd; } }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; background: var(--card);
+          border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  th, td { text-align: left; padding: 8px 10px; border-top: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 500; border-top: 0; }
+  .login { max-width: 360px; margin: 12vh auto; background: var(--card); border: 1px solid var(--line);
+           border-radius: 14px; padding: 20px; }
+  .login input { width: 100%; font: inherit; padding: 10px 12px; margin: 6px 0 12px; border-radius: 10px;
+                 border: 1px solid var(--line); background: var(--bg); color: var(--text); }
+  .login button { width: 100%; background: var(--accent); color: #fff; font-weight: 600; }
+  .err { color: var(--off); font-size: 13px; min-height: 18px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+
+<div id="loginView" class="login" hidden>
+  <h1>SEMCS</h1>
+  <p class="sub">Smart Energy Monitoring and Control System</p>
+  <form id="loginForm">
+    <label>Email<input id="email" type="email" autocomplete="username" required></label>
+    <label>Password<input id="password" type="password" autocomplete="current-password" required></label>
+    <div class="err" id="loginErr"></div>
+    <button type="submit">Masuk</button>
+  </form>
+</div>
+
+<div id="appView" class="wrap" hidden>
+  <header>
+    <div>
+      <h1 id="judul">SEMCS</h1>
+      <div class="sub" id="lastUpdate">Menunggu data...</div>
+    </div>
+    <div style="display:flex; gap:8px; align-items:center;">
+      <span class="badge"><span class="dot" id="deviceDot"></span><span id="deviceText">ESP32 ?</span></span>
+      <button class="btn-ghost" id="logoutBtn">Keluar</button>
+    </div>
+  </header>
+
+  <div class="total" id="totalBox">
+    <div><div class="sub" id="totalLabel">Total daya semua kamar</div><b id="totalPower">-</b></div>
+    <div class="sub" style="text-align:right">Total energi<br><span id="totalEnergy">-</span></div>
+  </div>
+
+  <div class="grid" id="rooms"></div>
+
+  <div class="card" id="riwayatBox" style="margin-top:16px">
+    <div class="rw-head">
+      <h3 id="riwayatJudul">Riwayat pemakaian</h3>
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap">
+        <select id="riwayatKamar" hidden></select>
+        <button class="btn-ghost" id="riwayatTabelBtn">Tabel</button>
+      </div>
+    </div>
+    <div class="tiles">
+      <div class="tile"><div class="sub">24 jam terakhir</div><b id="t24">-</b><span id="t24rp"></span></div>
+      <div class="tile"><div class="sub">Hari ini</div><b id="tHari">-</b><span id="tHariRp"></span></div>
+      <div class="tile"><div class="sub" id="tBulanLbl">Bulan ini</div><b id="tBulan">-</b><span id="tBulanRp"></span></div>
+    </div>
+    <div class="sub">Pemakaian per jam, 24 jam terakhir (kWh)</div>
+    <div class="chart" id="chartJam"><svg></svg><div class="tip"></div></div>
+    <div class="sub">Pemakaian per hari, bulan ini (kWh)</div>
+    <div class="chart" id="chartHari"><svg></svg><div class="tip"></div></div>
+    <div id="riwayatTabel" hidden style="margin-top:8px"></div>
+    <div class="sub" id="riwayatCatatan" style="margin-top:8px"></div>
+    <div class="rw-head" id="tarifBox" hidden style="margin-top:10px">
+      <span class="sub">Tarif listrik (Rp/kWh)</span>
+      <div style="display:flex; gap:6px; align-items:center">
+        <input id="tarifInput" type="number" min="0" step="0.1" style="width:110px">
+        <button class="btn-ghost" id="tarifSimpan">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="ownerExtra" hidden>
+    <h3>Log kendali relay</h3>
+    <table><thead><tr><th>Waktu</th><th>Kamar</th><th>Listrik</th><th>Sumber</th><th>Daya saat itu</th></tr></thead>
+      <tbody id="logBody"><tr><td colspan="5" class="sub">Belum ada log</td></tr></tbody></table>
+    <div class="sub" id="deviceInfo" style="margin-top:12px"></div>
+    <h3 style="margin-top:18px">Uji latensi kendali</h3>
+    <div class="sub">Selisih stempel waktu server saat tombol ditekan dengan stempel NTP ESP32 saat relay digerakkan.</div>
+    <table><thead><tr><th>Waktu</th><th>Kamar</th><th>Perintah</th><th>Latensi</th></tr></thead>
+      <tbody id="latensiBody"><tr><td colspan="4" class="sub">Belum ada data</td></tr></tbody></table>
+    <div class="sub" id="latensiRingkas"></div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+  // Firebase Console -> Project settings -> General -> Your apps -> Web app -> Config
+  const firebaseConfig = {
+    apiKey: "ISI_API_KEY_FIREBASE",
+    authDomain: "NAMA-PROYEK.firebaseapp.com",
+    databaseURL: "https://NAMA-PROYEK-default-rtdb.REGION.firebasedatabase.app",
+    projectId: "NAMA-PROYEK",
+  };
+
+  const JUMLAH_KAMAR = 4;
+  const OFFLINE_SETELAH_MS = 20000;  // ESP32 pushes every 5 s
+  const LOG_TAMPIL = 15;
+
+  firebase.initializeApp(firebaseConfig);
+  const auth = firebase.auth();
+  const db = firebase.database();
+  const root = db.ref("semcs");
+
+  const $ = (id) => document.getElementById(id);
+  const fmt = (v, d) => (typeof v === "number" ? v.toFixed(d) : "-");
+
+  // Struktur data (lihat komentar di SEMCS.ino):
+  //   semcs/kamar/kN, semcs/kendali/{listrik,ambang}/kN, semcs/perangkat, semcs/log
+  let state = { kamar: {}, listrik: {}, ambang: {}, perangkat: {}, log: [], riwayat: {}, tarif: 0, jadwal: {}, latensi: {} };
+  let riwayatRef = null;      // listener riwayat kamar yang sedang dipilih
+  let riwayatKey = null;
+  let tampilTabel = false;
+  const TARIF_DEFAULT = 1444.7;  // Rp/kWh, R-1/1300 VA; ubah lewat dashboard pemilik
+  let profil = null;        // users/{uid}: { role: "pemilik" | "penyewa" | "device", kamar: "k2" }
+  let serverOffset = 0;
+  let pendingConfirm = null;  // kamar key waiting for "putus" confirmation
+  let listeners = [];
+
+  db.ref(".info/serverTimeOffset").on("value", (s) => { serverOffset = s.val() || 0; });
+
+  // ---------- Auth ----------
+  $("loginForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    $("loginErr").textContent = "";
+    try {
+      await auth.signInWithEmailAndPassword($("email").value, $("password").value);
+    } catch (err) {
+      $("loginErr").textContent = "Login gagal: " + err.message;
+    }
+  });
+  $("logoutBtn").addEventListener("click", () => auth.signOut());
+
+  auth.onAuthStateChanged(async (user) => {
+    lepasListener();
+    if (!user) {
+      $("loginView").hidden = false;
+      $("appView").hidden = true;
+      return;
+    }
+    try {
+      profil = (await db.ref("users/" + user.uid).get()).val();
+    } catch (err) {
+      profil = null;
+    }
+    if (!profil || (profil.role !== "pemilik" && profil.role !== "penyewa")) {
+      $("loginErr").textContent = "Akun ini belum terdaftar di SEMCS. Hubungi pemilik indekos.";
+      auth.signOut();
+      return;
+    }
+    $("loginView").hidden = true;
+    $("appView").hidden = false;
+    pasangListener();
+  });
+
+  function dengar(path, cb, query) {
+    const ref = query ? query(root.child(path)) : root.child(path);
+    ref.on("value", cb, (err) => console.warn("Akses ditolak: " + path, err.message));
+    listeners.push(ref);
+  }
+
+  function lepasListener() {
+    listeners.forEach((r) => r.off());
+    listeners = [];
+    if (riwayatRef) { riwayatRef.off(); riwayatRef = null; }
+    riwayatKey = null;
+    state = { kamar: {}, listrik: {}, ambang: {}, perangkat: {}, log: [], riwayat: {}, tarif: 0, jadwal: {}, latensi: {} };
+  }
+
+  // ---------- Riwayat ----------
+  function pilihRiwayat(key) {
+    if (riwayatRef) riwayatRef.off();
+    riwayatKey = key;
+    state.riwayat = {};
+    // ~35 hari x 24 jam; cukup untuk grafik bulan berjalan
+    riwayatRef = root.child("riwayat/" + key).orderByKey().limitToLast(24 * 35);
+    riwayatRef.on("value", (s) => { state.riwayat = s.val() || {}; renderRiwayat(); },
+                  (err) => console.warn("Akses riwayat ditolak", err.message));
+    renderRiwayat();
+  }
+
+  $("riwayatKamar").addEventListener("change", (e) => pilihRiwayat(e.target.value));
+  $("riwayatTabelBtn").addEventListener("click", () => {
+    tampilTabel = !tampilTabel;
+    $("riwayatTabelBtn").textContent = tampilTabel ? "Grafik" : "Tabel";
+    renderRiwayat();
+  });
+  $("tarifSimpan").addEventListener("click", () => {
+    const v = Math.max(0, Number($("tarifInput").value) || 0);
+    root.child("tarif").set(v).catch((err) => alert("Gagal menyimpan tarif: " + err.message));
+  });
+
+  const pad2 = (n) => String(n).padStart(2, "0");
+  const kunciJam = (d) => `${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}${pad2(d.getHours())}`;
+  const rupiah = (v) => "Rp " + Math.round(v).toLocaleString("id-ID");
+
+  // Kunci riwayat = jam yang berakhir (WIB), energi = kWh kumulatif PZEM di akhir jam itu.
+  // Konsumsi suatu jam = selisih energi dengan entri sebelumnya; jam yang hilang
+  // (ESP32/PZEM offline) ikut terhitung pada entri berikutnya.
+  function hitungKonsumsi() {
+    const keys = Object.keys(state.riwayat).sort();
+    const perJam = {};
+    for (let i = 1; i < keys.length; i++) {
+      const a = state.riwayat[keys[i - 1]], b = state.riwayat[keys[i]];
+      if (typeof a.energi !== "number" || typeof b.energi !== "number") continue;
+      perJam[keys[i]] = Math.max(0, b.energi - a.energi);
+    }
+    return perJam;
+  }
+
+  function renderRiwayat() {
+    if (!profil || !riwayatKey) return;
+    const perJam = hitungKonsumsi();
+    const tarif = state.tarif > 0 ? state.tarif : TARIF_DEFAULT;
+    const now = new Date();
+
+    // 24 jam terakhir, satu batang per jam (jam yang berakhir)
+    const jam = [];
+    for (let i = 23; i >= 0; i--) {
+      const d = new Date(now.getTime() - i * 3600e3);
+      const k = kunciJam(d);
+      jam.push({ label: pad2(d.getHours()) + ":00", nilai: perJam[k] || 0, ada: k in perJam });
+    }
+
+    // Bulan ini per hari
+    const bulanKey = `${now.getFullYear()}${pad2(now.getMonth() + 1)}`;
+    const hariDlmBulan = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+    const hari = [];
+    for (let d = 1; d <= hariDlmBulan; d++) hari.push({ label: String(d), nilai: 0, ada: false });
+    for (const k in perJam) {
+      if (!k.startsWith(bulanKey)) continue;
+      const d = Number(k.slice(6, 8));
+      hari[d - 1].nilai += perJam[k];
+      hari[d - 1].ada = true;
+    }
+
+    const kwh24 = jam.reduce((s, x) => s + x.nilai, 0);
+    const kwhHari = hari[now.getDate() - 1].nilai;
+    const kwhBulan = hari.reduce((s, x) => s + x.nilai, 0);
+    $("t24").textContent = kwh24.toFixed(3) + " kWh";
+    $("t24rp").textContent = rupiah(kwh24 * tarif);
+    $("tHari").textContent = kwhHari.toFixed(3) + " kWh";
+    $("tHariRp").textContent = rupiah(kwhHari * tarif);
+    $("tBulanLbl").textContent = now.toLocaleString("id-ID", { month: "long", year: "numeric" });
+    $("tBulan").textContent = kwhBulan.toFixed(3) + " kWh";
+    $("tBulanRp").textContent = rupiah(kwhBulan * tarif) + " (estimasi)";
+
+    const n = Object.keys(state.riwayat).length;
+    $("riwayatCatatan").textContent = n
+      ? `${n} entri per jam tersimpan · tarif ${rupiah(tarif)}/kWh · jam tanpa data dihitung pada entri berikutnya`
+      : "Belum ada riwayat untuk kamar ini. ESP32 menyimpan satu entri tiap pergantian jam.";
+
+    $("riwayatTabel").hidden = !tampilTabel;
+    $("chartJam").hidden = tampilTabel;
+    $("chartHari").hidden = tampilTabel;
+    if (tampilTabel) {
+      $("riwayatTabel").innerHTML = `
+        <table><thead><tr><th>Tanggal</th><th>kWh</th><th>Biaya</th></tr></thead><tbody>
+        ${hari.filter((h) => h.ada).map((h) => `<tr><td>${h.label} ${$("tBulanLbl").textContent}</td><td>${h.nilai.toFixed(3)}</td><td>${rupiah(h.nilai * tarif)}</td></tr>`).join("") || `<tr><td colspan="3" class="sub">Belum ada data</td></tr>`}
+        </tbody></table>`;
+    } else {
+      gambarBatang($("chartJam"), jam, 4, " kWh");
+      gambarBatang($("chartHari"), hari, 5, " kWh");
+    }
+  }
+
+  // Grafik batang satu seri, SVG inline: batang tipis berjarak 2px, ujung membulat
+  // menempel garis dasar, grid tipis, label langsung hanya pada nilai tertinggi.
+  function gambarBatang(box, data, tiapLabel, satuan) {
+    const svg = box.querySelector("svg"), tip = box.querySelector(".tip");
+    const W = Math.max(320, Math.round(box.clientWidth) || 600), H = 150, padL = 36, padR = 6, padT = 18, padB = 22;
+    const iw = W - padL - padR, ih = H - padT - padB;
+    const maks = Math.max(...data.map((d) => d.nilai), 0.001);
+    const slot = iw / data.length, gap = 2, bw = Math.max(2, slot - gap);
+    const iMaks = data.findIndex((d) => d.nilai === maks && maks > 0.001);
+    let s = `<svg viewBox="0 0 ${W} ${H}">`;
+    for (const f of [0.5, 1]) {
+      const y = padT + ih - ih * f;
+      s += `<line class="grid" x1="${padL}" x2="${W - padR}" y1="${y}" y2="${y}"/>`;
+      s += `<text class="axis" x="${padL - 4}" y="${y + 4}" text-anchor="end">${(maks * f).toFixed(maks < 1 ? 2 : 1)}</text>`;
+    }
+    s += `<line class="grid" x1="${padL}" x2="${W - padR}" y1="${padT + ih}" y2="${padT + ih}"/>`;
+    data.forEach((d, i) => {
+      const x = padL + i * slot + gap / 2;
+      const h = d.nilai > 0 ? Math.max(2, (d.nilai / maks) * ih) : 0;
+      const y = padT + ih - h;
+      s += `<rect class="bar" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="2" data-i="${i}"><title>${d.label}: ${d.nilai.toFixed(3)}${satuan}</title></rect>`;
+      if (i === iMaks) s += `<text class="lbl" x="${(x + bw / 2).toFixed(1)}" y="${(y - 4).toFixed(1)}" text-anchor="middle">${d.nilai.toFixed(3)}</text>`;
+      if (i % tiapLabel === 0) s += `<text class="axis" x="${(x + bw / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle">${d.label}</text>`;
+    });
+    s += `</svg>`;
+    svg.outerHTML = s;
+    const nsvg = box.querySelector("svg");
+    nsvg.addEventListener("mousemove", (e) => {
+      const r = e.target.closest("rect[data-i]");
+      if (!r) { tip.style.display = "none"; return; }
+      const d = data[Number(r.dataset.i)];
+      const bb = box.getBoundingClientRect();
+      tip.textContent = `${d.label} · ${d.nilai.toFixed(3)}${satuan}`;
+      tip.style.left = (e.clientX - bb.left) + "px";
+      tip.style.top = (e.clientY - bb.top - 8) + "px";
+      tip.style.display = "block";
+    });
+    nsvg.addEventListener("mouseleave", () => { tip.style.display = "none"; });
+  }
+
+  function pasangListener() {
+    const pemilik = profil.role === "pemilik";
+    $("judul").textContent = pemilik ? "SEMCS Admin" : "SEMCS · Kamar " + profil.kamar.slice(1);
+    $("totalLabel").textContent = pemilik ? "Total daya semua kamar" : "Daya saat ini";
+    $("ownerExtra").hidden = !pemilik;
+
+    dengar("perangkat", (s) => { state.perangkat = s.val() || {}; render(); });
+    dengar("tarif", (s) => {
+      state.tarif = Number(s.val()) || 0;
+      if (document.activeElement !== $("tarifInput")) $("tarifInput").value = state.tarif > 0 ? state.tarif : TARIF_DEFAULT;
+      renderRiwayat();
+    });
+
+    $("tarifBox").hidden = !pemilik;
+    $("riwayatKamar").hidden = !pemilik;
+    if (pemilik) {
+      $("riwayatKamar").innerHTML = Array.from({ length: JUMLAH_KAMAR }, (_, i) => `<option value="k${i + 1}">Kamar ${i + 1}</option>`).join("");
+      $("riwayatKamar").value = "k3";
+      pilihRiwayat("k3");
+    } else {
+      pilihRiwayat(profil.kamar);
+    }
+
+    if (pemilik) {
+      dengar("kamar", (s) => { state.kamar = s.val() || {}; render(); });
+      dengar("kendali/listrik", (s) => { state.listrik = s.val() || {}; render(); });
+      dengar("kendali/ambang", (s) => { state.ambang = s.val() || {}; render(); });
+      dengar("kendali/jadwal", (s) => { state.jadwal = s.val() || {}; render(); });
+      dengar("uji/latensi", (s) => { state.latensi = s.val() || {}; renderLatensi(); }, (r) => r.limitToLast(20));
+      dengar("log", (s) => {
+        const arr = [];
+        s.forEach((c) => { arr.push(c.val()); });
+        state.log = arr.reverse();
+        renderLog();
+        cocokkanLatensi();
+      }, (r) => r.limitToLast(LOG_TAMPIL));
+    } else {
+      // Penyewa: rules hanya mengizinkan node kamarnya sendiri
+      const k = profil.kamar;
+      dengar("kamar/" + k, (s) => { state.kamar[k] = s.val() || {}; render(); });
+      dengar("kendali/listrik/" + k, (s) => { state.listrik[k] = s.val(); render(); });
+      dengar("kendali/ambang/" + k, (s) => { state.ambang[k] = s.val(); render(); });
+      dengar("kendali/jadwal/" + k, (s) => { state.jadwal[k] = s.val(); render(); });
+    }
+  }
+
+  // ---------- Control (pemilik) ----------
+  // Uji latensi: stempel "dikirim" (jam server) ditulis bersamaan dengan perintah,
+  // lalu dicocokkan dengan entri log ESP32 (stempel NTP saat relay digerakkan).
+  const pendingLatensi = {};
+  function setListrik(key, nyala) {
+    pendingConfirm = null;
+    const uji = root.child("uji/latensi").push();
+    uji.set({ kamar: Number(key.slice(1)), listrik: nyala, dikirim: firebase.database.ServerValue.TIMESTAMP })
+      .then(() => uji.once("value"))
+      .then((s) => { pendingLatensi[key] = { ref: uji, nyala, dikirim: (s.val() || {}).dikirim, mulai: Date.now() }; cocokkanLatensi(); })
+      .catch(() => {});
+    root.child("kendali/listrik/" + key).set(nyala).catch((err) => alert("Gagal mengubah: " + err.message));
+  }
+
+  function cocokkanLatensi() {
+    const l = state.log[0];
+    if (!l) return;
+    for (const key of Object.keys(pendingLatensi)) {
+      const p = pendingLatensi[key];
+      if (Date.now() - p.mulai > 60000) { delete pendingLatensi[key]; continue; }
+      if (!p.dikirim || l.kamar !== Number(key.slice(1)) || l.listrik !== p.nyala || l.sumber !== "dashboard") continue;
+      if (!l.waktu || l.waktu < p.dikirim - 2000) continue;
+      const eksekusi = l.eksekusi || l.waktu;
+      p.ref.update({ eksekusi, logServer: l.waktu, latensiMs: Math.round(eksekusi - p.dikirim), metode: l.eksekusi ? "ntp-esp32" : "log-server" }).catch(() => {});
+      delete pendingLatensi[key];
+    }
+  }
+
+  function renderLatensi() {
+    const rows = Object.values(state.latensi || {}).sort((a, b) => (b.dikirim || 0) - (a.dikirim || 0));
+    if (!rows.length) { $("latensiBody").innerHTML = `<tr><td colspan="4" class="sub">Belum ada data</td></tr>`; $("latensiRingkas").textContent = ""; return; }
+    $("latensiBody").innerHTML = rows.map((r) => `
+      <tr>
+        <td>${r.dikirim ? new Date(r.dikirim).toLocaleString("id-ID") : "-"}</td>
+        <td>Kamar ${r.kamar}</td>
+        <td>${r.listrik ? "NYALA" : "PUTUS"}</td>
+        <td>${typeof r.latensiMs === "number" ? r.latensiMs + " ms" : "menunggu log"}</td>
+      </tr>`).join("");
+    const v = rows.map((r) => r.latensiMs).filter((x) => typeof x === "number");
+    $("latensiRingkas").textContent = v.length
+      ? `n = ${v.length} · rata-rata ${Math.round(v.reduce((a, b) => a + b, 0) / v.length)} ms · min ${Math.min(...v)} ms · maks ${Math.max(...v)} ms`
+      : "";
+  }
+
+  // Jadwal harian per kamar (dieksekusi ESP32 dengan jam NTP)
+  const draft = {};  // nilai input yang sedang diketik, agar tidak hilang saat render ulang
+  $("rooms").addEventListener("input", (e) => {
+    if (e.target.id) draft[e.target.id] = e.target.type === "checkbox" ? e.target.checked : e.target.value;
+  });
+  // Satu tombol per kartu: ambang + jadwal disimpan bersama
+  function simpanPengaturan(key) {
+    const ambang = Math.max(0, Math.round(Number($("ambang-" + key).value) || 0));
+    const aktif = $("jadwal-aktif-" + key).checked;
+    const mati = $("jadwal-mati-" + key).value;
+    const nyala = $("jadwal-nyala-" + key).value;
+    if (aktif && !mati && !nyala) { alert("Jadwal aktif tetapi jam mati dan jam nyala kosong."); return; }
+    Promise.all([
+      root.child("kendali/ambang/" + key).set(ambang),
+      root.child("kendali/jadwal/" + key).set({ aktif, mati: mati || "", nyala: nyala || "" }),
+    ]).then(() => {
+      for (const id of Object.keys(draft)) if (id.endsWith("-" + key)) delete draft[id];
+      if (document.activeElement && $("rooms").contains(document.activeElement)) document.activeElement.blur();
+      render();
+    }).catch((err) => alert("Gagal menyimpan: " + err.message));
+  }
+
+  function setJadwal(key) {
+    const aktif = $("jadwal-aktif-" + key).checked;
+    const mati = $("jadwal-mati-" + key).value;
+    const nyala = $("jadwal-nyala-" + key).value;
+    if (aktif && !mati && !nyala) { alert("Isi jam mati atau jam nyala dulu."); return; }
+    root.child("kendali/jadwal/" + key).set({ aktif, mati: mati || "", nyala: nyala || "" })
+      .then(() => { for (const id of Object.keys(draft)) if (id.endsWith("-" + key)) delete draft[id]; })
+      .catch((err) => alert("Gagal menyimpan jadwal: " + err.message));
+  }
+
+  function setAmbang(key, watt) {
+    const v = Math.max(0, Math.round(Number(watt) || 0));
+    root.child("kendali/ambang/" + key).set(v).catch((err) => alert("Gagal menyimpan ambang: " + err.message));
+  }
+  $("rooms").addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-act]");
+    if (!btn) return;
+    const key = btn.dataset.key;
+    const act = btn.dataset.act;
+    if (act === "toggle") {
+      if (state.listrik[key] === false) setListrik(key, true);   // nyalakan langsung
+      else { pendingConfirm = key; render(); }                  // putus perlu konfirmasi
+    } else if (act === "yes") setListrik(key, false);
+    else if (act === "no") { pendingConfirm = null; render(); }
+    else if (act === "simpan") simpanPengaturan(key);
+  });
+
+  // ---------- Render ----------
+  function deviceOnline() {
+    const t = state.perangkat && state.perangkat.terakhirOnline;
+    return typeof t === "number" && (Date.now() + serverOffset - t) < OFFLINE_SETELAH_MS;
+  }
+
+  function kartuKamar(n, pemilik) {
+    const key = "k" + n;
+    const k = state.kamar[key] || {};
+    const nyala = state.listrik[key];
+    const ambang = state.ambang[key] || 0;
+    const jd = state.jadwal[key] || {};
+    const dv = (id, v) => (id in draft ? draft[id] : v);
+
+    const status = nyala === undefined ? "?" : nyala ? "NYALA" : "PUTUS";
+    const btnClass = nyala === false ? "on" : "off";  // green = nyalakan, red = putuskan
+    const btnText = nyala === false ? "Nyalakan listrik" : "Putuskan listrik";
+    const lewat = k.online && ambang > 0 && k.daya > ambang;
+
+    let kendali = "";
+    if (pemilik) {
+      kendali = pendingConfirm === key ? `
+        <div class="sub">Yakin putuskan listrik Kamar ${n}?</div>
+        <div class="confirm">
+          <button class="yes" data-act="yes" data-key="${key}">Ya, putuskan</button>
+          <button class="no" data-act="no" data-key="${key}">Batal</button>
+        </div>` : `
+        <button class="toggle ${btnClass}" data-act="toggle" data-key="${key}">${btnText}</button>`;
+      kendali += `
+        <div class="setel">
+          <div class="baris"><span>Ambang daya</span>
+            <input id="ambang-${key}" type="number" min="0" step="10" value="${dv("ambang-" + key, ambang)}" placeholder="0"> <span>W (0 = tanpa batas)</span></div>
+          <div class="baris"><span>Jadwal harian</span>
+            <label><input type="checkbox" id="jadwal-aktif-${key}" ${dv("jadwal-aktif-" + key, !!jd.aktif) ? "checked" : ""}> aktif</label></div>
+          <div class="baris"><span>Jam mati</span>
+            <input id="jadwal-mati-${key}" type="time" value="${dv("jadwal-mati-" + key, jd.mati || "")}"></div>
+          <div class="baris"><span>Jam nyala</span>
+            <input id="jadwal-nyala-${key}" type="time" value="${dv("jadwal-nyala-" + key, jd.nyala || "")}"></div>
+          <button data-act="simpan" data-key="${key}">Simpan pengaturan</button>
+        </div>`;
+    } else {
+      kendali = `<div class="sub">Batas daya: ${ambang > 0 ? ambang + " W" : "tidak dibatasi"}</div>
+        <div class="sub">Jadwal: ${jd.aktif && (jd.mati || jd.nyala) ? "mati " + (jd.mati || "-") + ", nyala " + (jd.nyala || "-") : "tidak ada"}</div>`;
+    }
+
+    return `
+      <div class="card">
+        <h2>Kamar ${n}
+          <span class="badge"><span class="dot ${nyala === false ? "off" : nyala ? "on" : ""}"></span>${status}</span>
+        </h2>
+        <div class="sub">${k.online ? "PZEM " + (k.bus || "") + " · 0x0" + n : "PZEM tidak terbaca"}</div>
+        <div class="vals">
+          <div>Tegangan<span>${k.online ? fmt(k.tegangan, 1) + " V" : "-"}</span></div>
+          <div>Arus<span>${k.online ? fmt(k.arus, 3) + " A" : "-"}</span></div>
+          <div>Daya<span class="${lewat ? "warn" : ""}">${k.online ? fmt(k.daya, 1) + " W" : "-"}</span></div>
+          <div>Energi<span>${k.online ? fmt(k.energi, 3) + " kWh" : "-"}</span></div>
+          <div>Frekuensi<span>${k.online ? fmt(k.frekuensi, 1) + " Hz" : "-"}</span></div>
+          <div>PF<span>${k.online ? fmt(k.pf, 2) : "-"}</span></div>
+        </div>
+        ${kendali}
+      </div>`;
+  }
+
+  function render() {
+    if (!profil) return;
+    const pemilik = profil.role === "pemilik";
+    const online = deviceOnline();
+    $("deviceDot").className = "dot " + (online ? "on" : "off");
+    $("deviceText").textContent = online ? "ESP32 online" : "ESP32 offline";
+    const t = state.perangkat && state.perangkat.terakhirOnline;
+    $("lastUpdate").textContent = t ? "Update terakhir: " + new Date(t).toLocaleString("id-ID") : "Belum ada data dari ESP32";
+
+    // Saat pemilik sedang mengisi ambang/jadwal (input di dalam kartu fokus), kartu tidak
+    // dirender ulang agar pemilih jam tidak tertutup oleh pembaruan data tiap 2 detik.
+    const sedangEdit = document.activeElement && document.activeElement.tagName === "INPUT" &&
+                       $("rooms").contains(document.activeElement);
+
+    const daftar = pemilik ? Array.from({ length: JUMLAH_KAMAR }, (_, i) => i + 1) : [Number(profil.kamar.slice(1))];
+    let totalP = 0, totalE = 0, html = "";
+    for (const n of daftar) {
+      const k = state.kamar["k" + n] || {};
+      if (k.online) { totalP += k.daya || 0; totalE += k.energi || 0; }
+      html += kartuKamar(n, pemilik);
+    }
+    if (!sedangEdit) $("rooms").innerHTML = html;
+    $("totalPower").textContent = totalP.toFixed(1) + " W";
+    $("totalEnergy").textContent = totalE.toFixed(3) + " kWh";
+
+    if (pemilik) {
+      const p = state.perangkat || {};
+      $("deviceInfo").textContent = p.versi
+        ? `Firmware v${p.versi} · boot ke-${p.boot} · restart terakhir: ${p.alasanRestart} · IP ${p.ip} · sinyal ${p.rssi} dBm · heap ${p.heap} · jam ${p.jamSinkron ? "sinkron" : "belum sinkron"}`
+        : "";
+    }
+  }
+
+  function renderLog() {
+    if (!state.log.length) {
+      $("logBody").innerHTML = `<tr><td colspan="5" class="sub">Belum ada log</td></tr>`;
+      return;
+    }
+    $("logBody").innerHTML = state.log.map((l) => `
+      <tr>
+        <td>${l.waktu ? new Date(l.waktu).toLocaleString("id-ID") : "-"}</td>
+        <td>Kamar ${l.kamar}</td>
+        <td style="color:${l.listrik ? "var(--on)" : "var(--off)"}">${l.listrik ? "NYALA" : "PUTUS"}</td>
+        <td>${l.sumber === "dashboard" ? "Manual (dashboard)" : l.sumber === "ambang" ? "Otomatis (ambang " + l.ambang + " W)" : l.sumber === "jadwal" ? "Jadwal" : (l.sumber || "-")}</td>
+        <td>${fmt(l.daya, 1)} W</td>
+      </tr>`).join("");
+  }
+
+  // Re-evaluate the online badge even when no new data arrives
+  setInterval(() => { if (!$("appView").hidden) render(); }, 5000);
+  // Grafik mengikuti lebar layar
+  let resizeTimer = null;
+  window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(renderRiwayat, 150); });
+</script>
+</body>
+</html>

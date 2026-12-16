@@ -1,0 +1,10 @@
+.env
+.env.*
+*.env
+secrets.h
+.firebaserc
+*.key
+*.pem
+*.mp4
+Thumbs.db
+desktop.ini

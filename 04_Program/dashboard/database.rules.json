@@ -1,0 +1,47 @@
+{
+  "rules": {
+    "users": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid == $uid || root.child('users/' + auth.uid + '/role').val() == 'pemilik')",
+        ".write": "auth != null && root.child('users/' + auth.uid + '/role').val() == 'pemilik'"
+      }
+    },
+    "semcs": {
+      ".read": "auth != null && (root.child('users/' + auth.uid + '/role').val() == 'pemilik' || root.child('users/' + auth.uid + '/role').val() == 'device')",
+      ".write": "auth != null && (root.child('users/' + auth.uid + '/role').val() == 'pemilik' || root.child('users/' + auth.uid + '/role').val() == 'device')",
+      "perangkat": {
+        ".read": "auth != null && root.child('users/' + auth.uid + '/role').val() == 'penyewa'"
+      },
+      "tarif": {
+        ".read": "auth != null && root.child('users/' + auth.uid + '/role').val() == 'penyewa'"
+      },
+      "kamar": {
+        "$k": {
+          ".read": "auth != null && root.child('users/' + auth.uid + '/kamar').val() == $k"
+        }
+      },
+      "riwayat": {
+        "$k": {
+          ".read": "auth != null && root.child('users/' + auth.uid + '/kamar').val() == $k"
+        }
+      },
+      "kendali": {
+        "listrik": {
+          "$k": {
+            ".read": "auth != null && root.child('users/' + auth.uid + '/kamar').val() == $k"
+          }
+        },
+        "ambang": {
+          "$k": {
+            ".read": "auth != null && root.child('users/' + auth.uid + '/kamar').val() == $k"
+          }
+        },
+        "jadwal": {
+          "$k": {
+            ".read": "auth != null && root.child('users/' + auth.uid + '/kamar').val() == $k"
+          }
+        }
+      }
+    }
+  }
+}
