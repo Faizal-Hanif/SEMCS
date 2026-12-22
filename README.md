@@ -8,7 +8,7 @@ Repositori ini adalah lampiran tugas akhir **"Analisis Keamanan dan Implementasi
 |---|---|
 | Penulis | Ahmad Faizal Hanif (103032330105) |
 | Program studi | S1 Teknologi Informasi, Fakultas Informatika, Universitas Telkom |
-| Pembimbing | Ikke Dian Oktaviani, S.Kom., M.Kom. · Sidik Prabowo, S.T., M.T. |
+| Pembimbing | Dr. Ikke Dian Oktaviani, S.Kom., M.Kom. · Dr. Sidik Prabowo, S.T., M.T. |
 | Tahun | 2026 |
 
 ## Gambaran sistem
