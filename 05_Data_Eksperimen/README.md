@@ -4,7 +4,7 @@ Data pengujian tugas akhir *Analisis Keamanan dan Implementasi Sistem Monitoring
 
 ## akurasi_mape/
 
-`data_mape.csv` berisi pasangan pembacaan wattmeter Tacklife MPM02 (`tack_V`, `tack_A`, `tack_W`) dan pembacaan dasbor SEMCS (`dash_V`, `dash_A`, `dash_W`) pada lima kondisi beban: tanpa beban (Kamar 3), ringan, sedang, berat, dan campuran (Kamar 4), 18 Oktober 2026 pukul 06.19 sampai 07.31 WIB. Data ini dipakai untuk Tabel 4.1 sampai Tabel 4.6 buku TA (MAPE gabungan 4,51%, n = 129).
+`data_mape.csv` berisi pasangan pembacaan wattmeter Tacklife MPM02 (`tack_V`, `tack_A`, `tack_W`) dan pembacaan dasbor SEMCS (`dash_V`, `dash_A`, `dash_W`) pada lima kondisi beban: tanpa beban (Kamar 3), ringan, sedang, berat, dan campuran (Kamar 4), 18 Oktober 2026 pukul 06.19 sampai 07.31 WIB. Data ini dipakai untuk Tabel 4.1 sampai Tabel 4.6 buku TA (n = 129; MAPE gabungan tegangan 0,64%, arus 4,66%, daya 9,19%; pada beban 100 W ke atas MAPE arus dan daya 0,31% sampai 2,40%).
 
 ## stabilitas_log/
 
